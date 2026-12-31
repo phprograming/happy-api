@@ -1,12 +1,12 @@
 import { Request, Response } from 'express';
 import { getRepository } from 'typeorm';
-import Orphanange from '../models/Orphanage';
+import Orphanage from '../models/Orphanage';
 import orphanageView from '../views/orphanages.view';
 import * as Yup from 'yup';
 
 export default {
     async index(req: Request, res: Response) {
-        const orphanagesRepository = getRepository(Orphanange);
+        const orphanagesRepository = getRepository(Orphanage);
 
         const orphanages = await orphanagesRepository.find({
             relations: ['images']
@@ -18,7 +18,7 @@ export default {
     async show(req: Request, res: Response) {
         const { id } = req.params;
 
-        const orphanagesRepository = getRepository(Orphanange);
+        const orphanagesRepository = getRepository(Orphanage);
 
         const orphanage = await orphanagesRepository.findOneOrFail(id, {
             relations: ['images']
@@ -38,7 +38,7 @@ export default {
             open_on_weekends
         } = req.body;
     
-        const orphanagesRepository = getRepository(Orphanange);
+        const orphanagesRepository = getRepository(Orphanage);
 
         const requestImages = req.files as Express.Multer.File[];
         const images = requestImages.map(image => {
@@ -52,7 +52,7 @@ export default {
             about,
             instructions,
             opening_hours,
-            open_on_weekends,
+            open_on_weekends: open_on_weekends === true || open_on_weekends === 'true',
             images
         };
 
@@ -79,6 +79,6 @@ export default {
     
         await orphanagesRepository.save(orphanage);
     
-        return res.status(201).json(orphanage);
+        return res.status(201).json(orphanageView.render(orphanage));
     }
 }

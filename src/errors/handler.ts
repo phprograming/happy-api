@@ -1,4 +1,5 @@
 import { ErrorRequestHandler } from 'express';
+import { EntityNotFoundError } from 'typeorm/error/EntityNotFoundError';
 import { ValidationError } from 'yup';
 
 interface ValidationErrors {
@@ -15,6 +16,12 @@ const errorHandler: ErrorRequestHandler = (error, request, response, next) => {
 
         return response.status(400).json({ message: 'Validation fails', errors });
     }
+
+    if (error instanceof EntityNotFoundError) {
+        return response.status(404).json({ message: 'Orphanage not found' });
+    }
+
+    console.error(error);
 
     return response.status(500).json({ message: 'Internal server error'});
 };
